@@ -2,7 +2,7 @@
 
 Marketplace de comercio electrónico **multi-inquilino (multi-vendor / multi-tenant)** con estética **neo-brutalista**, construido desde cero paso a paso con Next.js 15, Payload CMS v3, MongoDB local, tRPC v11 y Stripe Connect en modo test.
 
-> **Estado actual:** Fase 0 (`fase-0-init`) — Inicialización del proyecto. *(Las capturas/GIFs de la UI se agregarán a partir de la Fase 4.)*
+> **Estado actual:** Fase 1 (`fase-1-payload`) — Payload CMS v3 + MongoDB local + multi-tenant. *(Las capturas/GIFs de la UI se agregarán a partir de la Fase 4.)*
 
 ---
 
@@ -121,14 +121,16 @@ nextjs-multivendor-marketplace/
 ├── public/                 # Recursos estáticos
 ├── src/
 │   ├── app/                # App Router de Next.js 15
-│   │   ├── globals.css     # Tailwind CSS v4 y tokens de estilo
-│   │   ├── layout.tsx      # Layout raíz (Server Component)
-│   │   └── page.tsx        # Página inicial
+│   │   ├── (app)/          # Rutas públicas (layout, page, globals.css)
+│   │   └── (payload)/      # Panel /admin y API REST/GraphQL de Payload CMS v3
+│   ├── collections/        # Colecciones de Payload (Users, Tenants, Media, Categories, Products)
 │   ├── components/
 │   │   └── ui/             # Componentes de Shadcn UI (Button, etc.)
 │   ├── lib/
 │   │   └── utils.ts        # Helper cn (clsx + tailwind-merge)
-│   └── env.ts              # Validación de variables de entorno con Zod
+│   ├── env.ts              # Validación de variables de entorno con Zod
+│   ├── payload.config.ts   # Configuración de Payload CMS v3 + plugin multi-tenant
+│   └── payload-types.ts    # Tipos autogenerados por Payload (sí se versiona)
 ├── .env.example            # Plantilla de variables de entorno
 ├── .gitignore              # Ignora .env*, media/, node_modules/, .next/
 ├── AGENTS.md               # Reglas y contexto persistente del proyecto
@@ -143,7 +145,7 @@ nextjs-multivendor-marketplace/
 ## Funcionalidades por fase
 
 - [x] **F0 — Inicialización**: Next.js 15, TypeScript, Tailwind CSS v4, Shadcn UI (`Button`), `cn`, `env.ts` con Zod, `.gitignore`, `AGENTS.md`, `README.md` base.
-- [ ] **F1 — Payload CMS v3 + MongoDB**: colecciones base, plugin multi-tenant y `payload-types.ts`.
+- [x] **F1 — Payload CMS v3 + MongoDB**: colecciones base, plugin multi-tenant y `payload-types.ts`.
 - [ ] **F2 — Auth, RBAC y subdominios**: middleware de tenants, cookies seguras, login/registro y roles.
 - [ ] **F3 — tRPC v11 + React Query + nuqs**: routers tipados y filtros sincronizados en URL.
 - [ ] **F4 — Catálogo público neo-brutalista**: home por tenant, categorías, detalle de producto y filtros.
@@ -172,8 +174,8 @@ nextjs-multivendor-marketplace/
 
 | Fase | Nombre | Rama | Estado |
 | --- | --- | --- | --- |
-| F0 | Inicialización + Git + README base | `fase-0-init` | 🚧 |
-| F1 | Payload CMS v3 + MongoDB local + multi-tenant | `fase-1-payload` | ⬜ |
+| F0 | Inicialización + Git + README base | `fase-0-init` | ✅ |
+| F1 | Payload CMS v3 + MongoDB local + multi-tenant | `fase-1-payload` | ✅ |
 | F2 | Auth, RBAC y resolución de tenant por subdominio | `fase-2-auth` | ⬜ |
 | F3 | tRPC v11 + React Query + SuperJSON + nuqs | `fase-3-trpc` | ⬜ |
 | F4 | Catálogo público neo-brutalista | `fase-4-catalogo` | ⬜ |
@@ -192,6 +194,11 @@ nextjs-multivendor-marketplace/
 - **MongoDB no conecta**: verifica que el servicio esté activo con `Get-Service -Name MongoDB` y que `DATABASE_URI` apunte a `127.0.0.1:27017` (no siempre conviene usar `localhost` si hay conflicto con IPv6).
 - **Subdominios no cargan**: prueba primero en Chrome/Edge con `http://tienda-a.localhost:3000`; si falla, agrega la entrada al archivo `hosts` como se indica arriba.
 - **Errores de políticas de ejecución en PowerShell**: verifica que Bun esté en tu `PATH` con `bun --version`.
+- **`bunx payload generate:types` falla en Node.js v26 (`TypeError: Illegal constructor` en `undici`)**: ejecuta los generadores usando el runtime de **Bun**:
+  ```powershell
+  bun --env-file=.env.local -e "import { generateTypes } from 'payload/node'; import { generateImportMap } from './node_modules/payload/dist/bin/generateImportMap/index.js'; import configPromise from './src/payload.config.ts'; const config = await configPromise; await generateTypes(config); await generateImportMap(config);"
+  ```
+- **Error de Turbopack con Payload v3**: en Next.js 15 los scripts `dev` y `build` deben ejecutarse con Webpack (sin `--turbopack`).
 
 ---
 
