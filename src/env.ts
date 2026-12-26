@@ -12,13 +12,15 @@ const clientSchema = z.object({
 
 /**
  * Server-only environment variables. Never import `serverEnv` in Client Components.
- * Database, Payload, and Stripe variables remain optional during Phase 0 and will be
- * tightened as their respective phases (F1, F5) are implemented.
+ * Stripe variables remain optional until Phase 5.
  */
 const serverSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  DATABASE_URI: z.string().min(1).optional(),
-  PAYLOAD_SECRET: z.string().min(16).optional(),
+  DATABASE_URI: z
+    .string()
+    .min(1)
+    .default("mongodb://127.0.0.1:27017/payload-marketplace"),
+  PAYLOAD_SECRET: z.string().min(16, "PAYLOAD_SECRET must be at least 16 characters").optional(),
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
   STRIPE_PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(100).default(10),
