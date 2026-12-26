@@ -2,7 +2,7 @@
 
 Marketplace de comercio electrónico **multi-inquilino (multi-vendor / multi-tenant)** con estética **neo-brutalista**, construido desde cero paso a paso con Next.js 15, Payload CMS v3, MongoDB local, tRPC v11 y Stripe Connect en modo test.
 
-> **Estado actual:** Fase 2 (`fase-2-auth`) — Auth, RBAC y resolución de tenant por subdominio. *(Las capturas/GIFs de la UI se agregarán a partir de la Fase 4.)*
+> **Estado actual:** Fase 3 (`fase-3-trpc`) — tRPC v11 + React Query v5 + SuperJSON + nuqs. *(Las capturas/GIFs de la UI se agregarán a partir de la Fase 4.)*
 
 ---
 
@@ -126,13 +126,22 @@ nextjs-multivendor-marketplace/
 │   ├── collections/        # Colecciones de Payload (Users, Tenants, Media, Categories, Products)
 │   ├── components/
 │   │   ├── auth/           # Formularios de login/registro y logout (Client Components)
+│   │   ├── trpc/           # Panel de diagnóstico tRPC + nuqs (/trpc-check)
 │   │   └── ui/             # Componentes de Shadcn UI (Button, etc.)
+│   ├── hooks/
+│   │   └── use-catalog-filters.ts # Filtros sincronizados con URL (nuqs)
 │   ├── lib/
 │   │   ├── auth/           # Schemas Zod, RBAC y helpers de sesión/cookies
+│   │   ├── catalog/        # Schemas de filtros y ordenamiento compartidos
 │   │   ├── tenant/         # Constantes y resolución de subdominios
 │   │   └── utils.ts        # Helper cn (clsx + tailwind-merge)
 │   ├── trpc/
-│   │   └── context.ts      # Contexto base listo para tRPC v11 (Fase 3)
+│   │   ├── routers/        # Routers catalog, cart, orders, reviews, vendor y _app
+│   │   ├── client.tsx      # TRPCReactProvider y hooks de cliente
+│   │   ├── context.ts      # Contexto compartido (user, tenantSlug, payload)
+│   │   ├── init.ts         # Procedures base, protected y vendor (SuperJSON)
+│   │   ├── query-client.ts # Factory QueryClient SSR/CSR
+│   │   └── server.tsx      # Proxy SSR y caller de servidor
 │   ├── middleware.ts       # Inyección segura de x-tenant-slug por subdominio
 │   ├── env.ts              # Validación de variables de entorno con Zod
 │   ├── payload.config.ts   # Configuración de Payload CMS v3 + plugin multi-tenant
@@ -153,7 +162,7 @@ nextjs-multivendor-marketplace/
 - [x] **F0 — Inicialización**: Next.js 15, TypeScript, Tailwind CSS v4, Shadcn UI (`Button`), `cn`, `env.ts` con Zod, `.gitignore`, `AGENTS.md`, `README.md` base.
 - [x] **F1 — Payload CMS v3 + MongoDB**: colecciones base, plugin multi-tenant y `payload-types.ts`.
 - [x] **F2 — Auth, RBAC y subdominios**: middleware de tenants, cookies seguras, login/registro y roles.
-- [ ] **F3 — tRPC v11 + React Query + nuqs**: routers tipados y filtros sincronizados en URL.
+- [x] **F3 — tRPC v11 + React Query + nuqs**: routers tipados y filtros sincronizados en URL.
 - [ ] **F4 — Catálogo público neo-brutalista**: home por tenant, categorías, detalle de producto y filtros.
 - [ ] **F5 — Carrito, checkout y Stripe Connect (10%)**: órdenes, biblioteca y webhook.
 - [ ] **F6 — Post-venta**: `library` protegida, reseñas (1–5), calificaciones y contenido adicional.
@@ -183,7 +192,7 @@ nextjs-multivendor-marketplace/
 | F0 | Inicialización + Git + README base | `fase-0-init` | ✅ |
 | F1 | Payload CMS v3 + MongoDB local + multi-tenant | `fase-1-payload` | ✅ |
 | F2 | Auth, RBAC y resolución de tenant por subdominio | `fase-2-auth` | ✅ |
-| F3 | tRPC v11 + React Query + SuperJSON + nuqs | `fase-3-trpc` | ⬜ |
+| F3 | tRPC v11 + React Query + SuperJSON + nuqs | `fase-3-trpc` | ✅ |
 | F4 | Catálogo público neo-brutalista | `fase-4-catalogo` | ⬜ |
 | F5 | Carrito, checkout y Stripe Connect (10%) | `fase-5-checkout` | ⬜ |
 | F6 | Post-venta (library, reseñas, bonus content) | `fase-6-postventa` | ⬜ |

@@ -66,6 +66,14 @@ export default async function Home() {
             size="lg"
             className="rounded-none border-2 border-transparent font-bold hover:border-foreground"
           >
+            <Link href="/trpc-check">Probar tRPC</Link>
+          </Button>
+          <Button
+            asChild
+            variant="ghost"
+            size="lg"
+            className="rounded-none border-2 border-transparent font-bold hover:border-foreground"
+          >
             <Link href="/admin">Admin CMS</Link>
           </Button>
         </div>
