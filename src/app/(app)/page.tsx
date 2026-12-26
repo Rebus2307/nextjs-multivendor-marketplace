@@ -1,83 +1,92 @@
-import Link from "next/link";
+import { Sparkles, Store } from "lucide-react";
+import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
-import { clientEnv } from "@/env";
+import { CatalogView } from "@/components/catalog/catalog-view";
+import { CategoryMenu } from "@/components/catalog/category-menu";
+import { StoreFooter } from "@/components/catalog/store-footer";
+import { StoreHeader } from "@/components/catalog/store-header";
 import { getSession } from "@/lib/auth/session";
+import { createServerCaller } from "@/trpc/server";
+import config from "@payload-config";
+import { getPayload } from "payload";
 
 export default async function Home() {
-  const { user, tenantSlug } = await getSession();
+  const [{ tenantSlug }, caller] = await Promise.all([
+    getSession(),
+    createServerCaller(),
+  ]);
+
+  const categories = await caller.catalog.categories();
+
+  let tenantName: string | null = null;
+  if (tenantSlug) {
+    const payload = await getPayload({ config });
+    const tenantResult = await payload.find({
+      collection: "tenants",
+      where: { slug: { equals: tenantSlug } },
+      limit: 1,
+      overrideAccess: true,
+    });
+    tenantName = tenantResult.docs[0]?.name ?? null;
+  }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-6 text-foreground sm:p-12">
-      <section className="w-full max-w-xl border-4 border-foreground bg-card p-8 shadow-[8px_8px_0_0_var(--foreground)]">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-block border-2 border-foreground bg-secondary px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider">
-            Fase 2 · Auth &amp; Tenants
-          </span>
-          {tenantSlug ? (
-            <span className="inline-block border-2 border-foreground bg-background px-3 py-1 font-mono text-xs font-bold uppercase">
-              Subdominio: {tenantSlug}
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <StoreHeader tenantName={tenantName} />
+      <CategoryMenu categories={categories} />
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+        <section
+          className="brutal-card mb-8 overflow-hidden p-6 sm:p-8"
+          style={{
+            backgroundColor: tenantSlug ? "var(--neo-blue)" : "var(--neo-yellow)",
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 border-2 border-foreground bg-card px-2.5 py-1 font-mono text-xs font-black uppercase brutal-shadow-sm">
+              {tenantSlug ? (
+                <>
+                  <Store className="h-3.5 w-3.5" aria-hidden="true" />
+                  Tienda aislada
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Marketplace Multi-Tenant
+                </>
+              )}
             </span>
-          ) : null}
-        </div>
-        <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">
-          Marketplace Multivendor
-        </h1>
-        <p className="mt-3 text-base text-muted-foreground">
-          {tenantSlug
-            ? `Estás navegando dentro del contexto aislado de "${tenantSlug}".`
-            : "Autenticación con Zod, cookies seguras, RBAC y resolución de subdominios lista."}
-        </p>
-        <p className="mt-2 font-mono text-xs text-muted-foreground">
-          Dominio raíz: {clientEnv.NEXT_PUBLIC_ROOT_DOMAIN}
-          {user ? ` · Sesión: ${user.email}` : " · Sin sesión"}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {user ? (
-            <Button
-              asChild
-              size="lg"
-              className="rounded-none border-2 border-foreground font-bold shadow-[4px_4px_0_0_var(--foreground)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-            >
-              <Link href="/dashboard">Ir a mi panel</Link>
-            </Button>
-          ) : (
-            <>
-              <Button
-                asChild
-                size="lg"
-                className="rounded-none border-2 border-foreground font-bold shadow-[4px_4px_0_0_var(--foreground)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-              >
-                <Link href="/register">Crear tienda</Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="rounded-none border-2 border-foreground font-bold shadow-[4px_4px_0_0_var(--foreground)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-              >
-                <Link href="/login">Iniciar sesión</Link>
-              </Button>
-            </>
-          )}
-          <Button
-            asChild
-            variant="ghost"
-            size="lg"
-            className="rounded-none border-2 border-transparent font-bold hover:border-foreground"
-          >
-            <Link href="/trpc-check">Probar tRPC</Link>
-          </Button>
-          <Button
-            asChild
-            variant="ghost"
-            size="lg"
-            className="rounded-none border-2 border-transparent font-bold hover:border-foreground"
-          >
-            <Link href="/admin">Admin CMS</Link>
-          </Button>
-        </div>
-      </section>
-    </main>
+            {tenantSlug ? (
+              <span className="border-2 border-foreground bg-secondary px-2.5 py-1 font-mono text-xs font-bold uppercase">
+                {tenantSlug}.localhost
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-4 max-w-2xl text-3xl font-black uppercase leading-none tracking-tight sm:text-5xl">
+            {tenantName
+              ? `Bienvenido a ${tenantName}`
+              : tenantSlug
+                ? `Catálogo de ${tenantSlug}`
+                : "Recursos digitales sin rodeos."}
+          </h1>
+          <p className="mt-3 max-w-xl text-base font-medium text-foreground/85 sm:text-lg">
+            {tenantSlug
+              ? "Explora los productos verificados de esta tienda. Filtra por precio, busca al instante o navega por categoría."
+              : "Descubre plantillas, kits UI, audio y cursos de creadores verificados. Cada vendedor opera en su propia tienda."}
+          </p>
+        </section>
+
+        <Suspense
+          fallback={
+            <p className="font-mono text-sm font-bold">Cargando catálogo...</p>
+          }
+        >
+          <CatalogView tenantSlug={tenantSlug} />
+        </Suspense>
+      </main>
+
+      <StoreFooter />
+    </div>
   );
 }
