@@ -57,7 +57,18 @@ export const catalogRouter = createTRPCRouter({
             totalPages: 0,
           };
         }
-        where.category = { equals: category.id };
+        // Include direct subcategories when filtering by a parent category.
+        const childrenResult = await ctx.payload.find({
+          collection: "categories",
+          where: { parent: { equals: category.id } },
+          limit: 50,
+          overrideAccess: true,
+        });
+        const categoryIds = [category.id, ...childrenResult.docs.map((c) => c.id)];
+        where.category =
+          categoryIds.length === 1
+            ? { equals: category.id }
+            : { in: categoryIds };
       }
 
       if (input.search) {
