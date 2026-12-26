@@ -13,12 +13,13 @@ export interface TRPCContext {
 }
 
 /**
- * Base request context shared by Server Components and upcoming tRPC v11 routers (Phase 3).
+ * Shared request context for tRPC v11 route handler and Server Components.
  */
 export async function createTRPCContext(opts?: {
   headers?: Headers;
+  req?: Request;
 }): Promise<TRPCContext> {
-  const hdrs = opts?.headers ?? (await nextHeaders());
+  const hdrs = opts?.headers ?? opts?.req?.headers ?? (await nextHeaders());
   const payload = await getPayload({ config });
   const { user } = await payload.auth({ headers: hdrs });
   const tenantSlug = hdrs.get(TENANT_HEADER) || null;
